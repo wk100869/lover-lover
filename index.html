@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>浪漫表白豪华版</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    font-family: "Microsoft YaHei", sans-serif;
+    background: radial-gradient(ellipse at center, #0a0a1a, #000);
+    color: white; display: flex; justify-content: center; align-items: center; text-align: center;
+  }
+  canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+  #meteorCanvas, #heartCanvas, #sparkleCanvas { z-index: 100; }
+  .text-container {
+    position: relative; z-index: 200;
+    max-width: 80%; padding: 20px;
+    background: rgba(0,0,0,0.25); border-radius: 15px;
+    backdrop-filter: blur(8px);
+    animation: fadeIn 2s ease;
+  }
+  @keyframes fadeIn { from {opacity:0; transform:translateY(20px);} to {opacity:1; transform:translateY(0);} }
+  #musicControl {
+    position: fixed; bottom: 20px; right: 20px; z-index: 300;
+    background: rgba(255,255,255,0.3); border:none; border-radius:50%; padding:10px; cursor:pointer; backdrop-filter: blur(5px);
+  }
+</style>
+</head>
+<body>
+
+<canvas id="meteorCanvas"></canvas>
+<canvas id="heartCanvas"></canvas>
+<canvas id="sparkleCanvas"></canvas>
+
+<div class="text-container">
+  <h1>亲爱的 ❤️</h1>
+  <p>从遇见你的那一刻起，我的世界开始闪耀。<br>
+     愿我们的故事，如流星般灿烂，如心跳般温暖。</p>
+</div>
+
+<audio id="bgm" src="爱的钢琴曲.mp3" autoplay loop></audio>
+<button id="musicControl">🎵</button>
+
+<script>
+// 音乐控制
+const audio = document.getElementById('bgm');
+const btn = document.getElementById('musicControl');
+btn.addEventListener('click', ()=>{
+  if(audio.paused){ audio.play(); btn.textContent='⏸'; }
+  else{ audio.pause(); btn.textContent='🎵'; }
+});
+document.body.addEventListener('click',()=>audio.play());
+
+// 画布设置
+const meteorCanvas = document.getElementById('meteorCanvas');
+const heartCanvas = document.getElementById('heartCanvas');
+const sparkleCanvas = document.getElementById('sparkleCanvas');
+const canvases = [meteorCanvas, heartCanvas, sparkleCanvas];
+canvases.forEach(c=>{
+  c.width = window.innerWidth; c.height = window.innerHeight;
+});
+window.addEventListener('resize',()=>{
+  canvases.forEach(c=>{c.width=window.innerWidth;c.height=window.innerHeight;});
+});
+
+// 流星雨
+const mCtx = meteorCanvas.getContext('2d');
+let meteors = [];
+for(let i=0;i<30;i++){
+  meteors.push({x:Math.random()*window.innerWidth, y:Math.random()*window.innerHeight, len:Math.random()*80+20, speed:Math.random()*4+4, opacity:Math.random()*0.5+0.5});
+}
+function drawMeteors(){
+  mCtx.clearRect(0,0,meteorCanvas.width, meteorCanvas.height);
+  meteors.forEach(m=>{
+    let grad = mCtx.createLinearGradient(m.x, m.y, m.x-m.len, m.y-m.len);
+    grad.addColorStop(0,'rgba(255,255,255,0)');
+    grad.addColorStop(1,'rgba(255,255,255,'+m.opacity+')');
+    mCtx.strokeStyle = grad;
+    mCtx.lineWidth=2;
+    mCtx.beginPath();
+    mCtx.moveTo(m.x, m.y);
+    mCtx.lineTo(m.x-m.len, m.y-m.len);
+    mCtx.stroke();
+    m.x += m.speed; m.y += m.speed;
+    if(m.x>window.innerWidth || m.y>window.innerHeight){ m.x=Math.random()*window.innerWidth; m.y=-10; }
+  });
+  requestAnimationFrame(drawMeteors);
+}
+drawMeteors();
+
+// 漂浮爱心
+const hCtx = heartCanvas.getContext('2d');
+let hearts = [];
+function createHeart(){
+  return {
+    x: Math.random()*window.innerWidth,
+    y: window.innerHeight + 20,
+    size: Math.random()*0.3+0.2,
+    speed: Math.random()*1.5+0.5,
+    alpha: Math.random()*0.5+0.5
+  };
+}
+for(let i=0;i<25;i++) hearts.push(createHeart());
+function drawHearts(){
+  hCtx.clearRect(0,0,heartCanvas.width,heartCanvas.height);
+  hearts.forEach(h=>{
+    hCtx.save();
+    hCtx.translate(h.x,h.y);
+    hCtx.scale(h.size,h.size);
+    hCtx.beginPath();
+    hCtx.moveTo(0,-50);
+    hCtx.bezierCurveTo(50,-100,150,-25,0,100);
+    hCtx.bezierCurveTo(-150,-25,-50,-100,0,-50);
+    hCtx.fillStyle=`rgba(255,105,180,${h.alpha})`;
+    hCtx.fill();
+    hCtx.restore();
+    h.y -= h.speed;
+    if(h.y<-150) Object.assign(h, createHeart());
+  });
+  requestAnimationFrame(drawHearts);
+}
+drawHearts();
+
+// 闪烁小星点
+const sCtx = sparkleCanvas.getContext('2d');
+let sparks = [];
+for(let i=0;i<100;i++){
+  sparks.push({x:Math.random()*window.innerWidth, y:Math.random()*window.innerHeight, r:Math.random()*2+1, alpha:Math.random()});
+}
+function drawSparks(){
+  sCtx.clearRect(0,0,sparkleCanvas.width,sparkleCanvas.height);
+  sparks.forEach(s=>{
+    s.alpha += (Math.random()*0.02-0.01);
+    if(s.alpha>1) s.alpha=1;
+    if(s.alpha<0) s.alpha=0;
+    sCtx.beginPath();
+    sCtx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    sCtx.fillStyle='rgba(255,255,255,'+s.alpha+')';
+    sCtx.fill();
+  });
+  requestAnimationFrame(drawSparks);
+}
+drawSparks();
+</script>
+</body>
+</html>
